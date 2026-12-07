@@ -1,0 +1,225 @@
+/* Mercado en Casa — mercado mexicano cálido y limpio.
+   Fondo crema #FFF8EC, tarjetas blancas, texto café oscuro #2E2118,
+   primario verde mercado #1E5B3F, acento terracota #C4502B.
+   Móvil primero; pila de fuentes del sistema, sin fuentes externas. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #FFF8EC;
+  color: #2E2118;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, h3, h4 { line-height: 1.2; }
+h2 { margin-top: 40px; }
+a { color: #1E5B3F; }
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #1E5B3F;
+  border-radius: 10px;
+  background: #1E5B3F;
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #C4502B;
+  outline-offset: 2px;
+}
+input[type="text"], input[type="search"], input[type="number"], input[type="tel"], select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #B9A894;
+  border-radius: 8px;
+  background: #fff;
+}
+label { display: block; margin: 12px 0; font-weight: 600; }
+label input, label select { margin-top: 4px; font-weight: 400; }
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #1E5B3F;
+  color: #fff;
+}
+.cabecera h1 { margin: 0; font-size: 1.6em; }
+.cabecera a { color: #fff; }
+.subtitulo { margin: 0; opacity: 0.9; }
+.marca { display: flex; gap: 12px; align-items: center; }
+.logo { width: 48px; height: 48px; }
+.cabecera-acciones { display: flex; gap: 16px; align-items: center; }
+.idioma button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-color: #fff;
+  background: transparent;
+}
+.idioma button[aria-pressed="true"] { background: #fff; color: #1E5B3F; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 0 16px 40px; }
+.hero { padding: 24px 0 8px; }
+.hero-frase { font-size: 1.25em; font-weight: 600; }
+.ejemplos { display: flex; flex-wrap: wrap; gap: 10px; }
+.ejemplos button { background: #fff; color: #1E5B3F; border-color: #1E5B3F; }
+.aviso {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #FBEED3;
+  border: 1px solid #E9B44C;
+}
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.filtros button { background: #fff; color: #1E5B3F; }
+.filtros button[aria-pressed="true"] { background: #1E5B3F; color: #fff; }
+.buscador { margin: 12px 0; }
+
+.puesto { margin: 24px 0; }
+.puesto-desc { color: #6B5847; margin-top: -8px; }
+.producto {
+  background: #fff;
+  border: 1px solid #E5D9C3;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.producto-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.producto-head h4 { margin: 0; }
+.precio { color: #C4502B; font-size: 1.15em; white-space: nowrap; }
+.producto-meta { color: #6B5847; }
+.producto-actions { display: flex; gap: 8px; align-items: center; }
+.producto-actions input { max-width: 90px; }
+
+.carrito {
+  background: #fff;
+  border: 2px solid #1E5B3F;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 32px;
+}
+#cart-items { list-style: none; padding: 0; }
+#cart-items li { border-top: 1px solid #E5D9C3; padding: 10px 0; }
+.cart-line { display: flex; justify-content: space-between; gap: 12px; }
+.quantity-controls { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.quantity-controls button { min-height: 36px; padding: 4px 12px; }
+.quantity-controls button.remove { background: #fff; color: #8A3B12; border-color: #8A3B12; }
+.cart-total-line { font-size: 1.2em; }
+.confirmacion { margin-top: 16px; padding: 12px; border: 1px solid #1E5B3F; border-radius: 8px; background: #EFF7F0; }
+
+/* Barra inferior del carrito: solo en móvil (ver @media al final). En
+   escritorio el carrito se queda como sección normal de la página. */
+.carrito-barra { display: none; }
+
+.pasos { padding-left: 20px; }
+.pasos li { margin: 12px 0; }
+.pasos strong { display: block; }
+
+footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  color: #6B5847;
+  border-top: 1px solid #E5D9C3;
+}
+
+@media (min-width: 760px) {
+  #catalog .puesto {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  #catalog .puesto > h3, #catalog .puesto > .puesto-desc { grid-column: 1 / -1; }
+  #catalog .puesto > h3 { margin-bottom: 0; }
+  .producto { margin: 0; }
+}
+
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+.assistant { margin-top: 48px; }
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   White text sits on --ns-primary and on --ns-accent, so both stay dark enough. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #2E2118;
+  --ns-primary: #1E5B3F;
+  --ns-accent: #C4502B;
+  --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6f8fa;
+  --ns-muted: #59636e;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+  /* Carrito siempre visible en móvil: barra fija abajo con el subtotal y
+     un botón que baja a la sección del carrito. El padding extra evita que
+     la barra tape el pie de la página. */
+  main { padding-bottom: 96px; }
+  .carrito-barra {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #fff;
+    border-top: 2px solid #1E5B3F;
+    box-shadow: 0 -2px 8px rgba(46, 33, 24, 0.15);
+  }
+}

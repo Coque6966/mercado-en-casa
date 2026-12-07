@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "mercado_en_casa",
+        "mercado_assistant"
+      ],
+      "front_man": "mercado_assistant",
+      "network": "mercado_en_casa",
+      "url": "mercado_en_casa"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

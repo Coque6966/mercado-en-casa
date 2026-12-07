@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado en Casa — Mercado La Canasta, Querétaro</title>
+<meta name="description" content="El mercado de Querétaro, a tu casa. Pregunta qué hay, arma tu carrito en varios puestos y pide a domicilio con QroReparto. Sitio de demostración.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h44l-6 26a6 6 0 0 1-6 5H22a6 6 0 0 1-6-5L10 26z" fill="#1E5B3F"/><path d="M18 26a14 14 0 0 1 28 0" fill="none" stroke="#1E5B3F" stroke-width="4"/><circle cx="26" cy="36" r="4" fill="#C4502B"/><circle cx="38" cy="36" r="4" fill="#E9B44C"/><circle cx="32" cy="44" r="4" fill="#7A9B3F"/></svg>
+    <div>
+      <h1>Mercado en Casa</h1>
+      <p class="subtitulo">Mercado La Canasta · Querétaro</p>
+    </div>
+  </div>
+  <div class="cabecera-acciones">
+    <div class="idioma" role="group" aria-label="Idioma / Language">
+      <button type="button" id="lang-es" aria-pressed="true">ES</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <a href="#como-funciona" data-i18n="comoFunciona">¿Cómo funciona?</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="hero-frase" data-i18n="hero">Pregunta qué hay, arma tu carrito en varios puestos y pide a domicilio. En español, como hablas en el mercado.</p>
+    <div class="ejemplos">
+      <button type="button" data-ejemplo="Quiero hacer pozole verde para 6 personas. ¿Qué necesito y cuánto me cuesta?"><span data-i18n="ejemplo1">Hazme pozole para 6</span></button>
+      <button type="button" data-ejemplo="¿Qué verdura está de temporada y barata hoy?"><span data-i18n="ejemplo2">¿Qué hay de temporada?</span></button>
+      <button type="button" data-ejemplo="Quiero pedir a domicilio a Juriquilla. ¿Cuánto cuesta el reparto para 3 bolsas?"><span data-i18n="ejemplo3">Pídelo a domicilio</span></button>
+    </div>
+    <p class="aviso" data-i18n="avisoDemo">Pedidos de demostración: no se cobra ni se envía nada real.</p>
+  </section>
+
+  <section aria-labelledby="catalogo-titulo">
+    <h2 id="catalogo-titulo" data-i18n="catalogo">Los puestos</h2>
+    <div class="buscador">
+      <input type="search" id="search" data-i18n-ph="buscar" placeholder="Buscar en el mercado…" aria-label="Buscar en el mercado">
+    </div>
+    <div id="filters" class="filtros" role="group" aria-label="Filtrar por puesto"></div>
+    <div id="catalog"></div>
+  </section>
+
+  <section class="carrito" aria-labelledby="carrito-titulo">
+    <h2 id="carrito-titulo" data-i18n="carrito">Tu carrito</h2>
+    <p id="empty-cart" data-i18n="carritoVacio">Tu carrito está vacío.</p>
+    <ul id="cart-items"></ul>
+    <p class="cart-total-line"><span data-i18n="subtotal">Subtotal</span>: <strong id="cart-total">$0</strong></p>
+    <p id="cart-status" role="status"></p>
+    <form id="checkout-form">
+      <label for="customer-name"><span data-i18n="nombre">Tu nombre</span>
+        <input type="text" id="customer-name" maxlength="80" autocomplete="name" required>
+      </label>
+      <label for="fulfillment"><span data-i18n="entrega">¿Cómo lo quieres?</span>
+        <select id="fulfillment">
+          <option value="pickup" data-i18n="recoger">Recoger en el mercado</option>
+          <option value="delivery" data-i18n="domicilio">A domicilio (con QroReparto)</option>
+        </select>
+      </label>
+      <div id="delivery-fields" hidden>
+        <label for="address"><span data-i18n="direccion">Dirección (solo a domicilio)</span>
+          <input type="text" id="address" maxlength="200" autocomplete="street-address">
+        </label>
+      </div>
+      <button type="submit" id="place-order" disabled data-i18n="pedir">Pedir</button>
+    </form>
+    <div id="confirmation" class="confirmacion" tabindex="-1" hidden>
+      <h3 data-i18n="pedidoListo">Pedido listo</h3>
+      <p id="order-summary"></p>
+      <ul id="order-items"></ul>
+      <p id="order-total"></p>
+      <p id="order-note"></p>
+    </div>
+  </section>
+
+  <!-- Barra fija del carrito, solo en móvil: el carrito siempre visible
+       sin bajar hasta el final de la página (diseño T1 §(e)). -->
+  <div class="carrito-barra" role="status">
+    <span><span data-i18n="subtotal">Subtotal</span>: <strong id="carrito-barra-total">$0</strong></span>
+    <button type="button" id="carrito-barra-ver" data-i18n="verCarrito">Ver carrito</button>
+  </div>
+
+  <section id="como-funciona" aria-labelledby="como-titulo">
+    <h2 id="como-titulo" data-i18n="comoFunciona">¿Cómo funciona?</h2>
+    <ol class="pasos">
+      <li><strong data-i18n="paso1">1. Pregunta o busca</strong><span data-i18n="paso1t">Pregúntale al asistente o busca en los puestos qué hay y cuánto cuesta.</span></li>
+      <li><strong data-i18n="paso2">2. Arma tu carrito</strong><span data-i18n="paso2t">Agrega productos de varios puestos en un solo carrito.</span></li>
+      <li><strong data-i18n="paso3">3. Recoge o pide reparto</strong><span data-i18n="paso3t">Recógelo en el mercado o pide el reparto con QroReparto.</span></li>
+    </ol>
+  </section>
+
+  <section id="encuentranos" aria-labelledby="encuentranos-titulo">
+    <h2 id="encuentranos-titulo" data-i18n="encuentranos">Encuéntranos</h2>
+    <p id="direccion">Calle de la Canasta 123, Centro, Querétaro</p>
+    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Lunes a sábado de 7:00 a 18:00 · Domingo de 7:00 a 15:00</span></p>
+    <p id="telefono">Teléfono (ficticio): (442) 123 4567</p>
+    <p>Reparto a domicilio con <a href="https://coque6966.github.io/qro-reparto/">QroReparto</a> — mensajería local en Querétaro.</p>
+    <p><a href="https://coque6966.github.io/qro-reparto/">QroReparto — cotiza tu entrega</a></p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading" data-i18n="asistente">Pregúntale al mercado</h2>
+    <p data-i18n="asistenteTexto">El asistente responde qué hay y cuánto cuesta, arma la lista de una receta y toma tu pedido. Para hablar necesita tu clave gratuita de OpenRouter o de Otari (la pones tú en ⚙ AI model settings).</p>
+    <p class="assistant-note" data-i18n="asistenteNota">Tus mensajes y los datos que lee esta página se envían al proveedor de IA que elijas. Tú confirmas todo lo que no se puede deshacer antes de que pase.</p>
+    <p id="assistant-status" role="status">Conectando el asistente… Si este mensaje se queda, el asistente no pudo cargar. Puedes usar la página directamente.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="pie">Sitio de demostración para el Open Agentic Web Challenge. Código abierto (MIT). Precios en MXN. Nada de lo que pidas aquí es un pedido real.</p>
+  <p><a href="https://github.com/Coque6966/mercado-en-casa">Código fuente (GitHub, MIT)</a> · <a href="agent-manifest.json">agent-manifest.json</a> · <a href="mercado_en_casa.network.json">Red de agentes</a></p>
+</footer>
+</body>
+</html>

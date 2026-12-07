@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "mercado_en_casa"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
