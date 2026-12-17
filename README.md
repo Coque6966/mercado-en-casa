@@ -21,7 +21,7 @@ is charged, and nothing is really delivered.
 ## What it does
 
 - 6 stalls, 29 products with prices in MXN, seasonal picks, search and filters.
-- An assistant (in Spanish by default, with a full ES | EN switch) that
+- An assistant (in Spanish by default, with a partial ES | EN switch (static interface; dynamic messages still Spanish)) that
   answers what the market has and what it costs, turns a recipe ("pozole
   verde for 6 people") into a shopping list with exact quantities and prices
   ($235), fills one cart across several stalls, and takes a demo order
@@ -39,12 +39,14 @@ is charged, and nothing is really delivered.
 - The page works without the assistant: catalog, cart and manual checkout
   keep working if the runtime fails to load.
 
-## How to try it (free)
+## How to try it
 
 1. Open https://coque6966.github.io/mercado-en-casa/
 2. Scroll to **Pregúntale al mercado**, open **⚙ AI model settings** and press
    **Connect with OpenRouter** (it fills in the free model
-   `google/gemma-4-31b-it:free`, nothing to copy), or paste a free Otari key.
+   `google/gemma-4-31b-it:free`, nothing to copy), or paste your own
+   OpenRouter, Gemini, Groq or Otari key (Otari may require billing — it is
+   not free).
    The key stays in your browser and is only sent to the provider you choose.
    The assistant sends your messages and the page data it reads to that provider.
 3. Try:
@@ -85,8 +87,9 @@ with `build_network.mjs` — never edit `mercado_en_casa.network.json`,
   courier can quote the order without asking how many bags it is. No write
   is shared: nobody can order from outside.
 - Default router: OpenRouter (`https://openrouter.ai/api/v1`), free model
-  `google/gemma-4-31b-it:free`. Fallback (not yet tested live — needs a free
-  key): Otari `alibaba/qwen3.8-flash`.
+  `google/gemma-4-31b-it:free`. Fallback (not yet tested live — needs your
+  own key; Otari may require billing, it is not free): Otari
+  `alibaba/qwen3.8-flash`.
 
 ## Linked site
 
