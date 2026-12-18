@@ -5,12 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mercado en Casa — Mercado La Canasta, Querétaro</title>
 <meta name="description" content="El mercado de Querétaro, a tu casa. Pregunta qué hay, arma tu carrito en varios puestos y pide a domicilio con QroReparto. Sitio de demostración.">
+<meta name="theme-color" content="#1E5B3F">
+<link rel="canonical" href="https://coque6966.github.io/mercado-en-casa/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mercado en Casa">
+<meta property="og:title" content="Mercado en Casa — Mercado La Canasta, Querétaro">
+<meta property="og:description" content="Browse Querétaro market stalls, fill one cart, and place a demo order. Manual shopping needs no AI key; delivery is quoted separately by QroReparto.">
+<meta property="og:url" content="https://coque6966.github.io/mercado-en-casa/">
+<meta property="og:locale" content="es_MX">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="module" src="script.js"></script>
 <script type="module" src="site.js"></script>
 </head>
 <body>
+<noscript><p class="noscript-aviso">Esta demo necesita JavaScript para el catálogo, el carrito, el pedido manual y el asistente. Horario ficticio: lunes a sábado 7:00–18:00 y domingo 7:00–15:00, hora de Querétaro (America/Mexico_City). / This demo needs JavaScript for the catalog, cart, manual order, and assistant.</p></noscript>
 <header class="cabecera">
   <div class="marca">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h44l-6 26a6 6 0 0 1-6 5H22a6 6 0 0 1-6-5L10 26z" fill="#1E5B3F"/><path d="M18 26a14 14 0 0 1 28 0" fill="none" stroke="#1E5B3F" stroke-width="4"/><circle cx="26" cy="36" r="4" fill="#C4502B"/><circle cx="38" cy="36" r="4" fill="#E9B44C"/><circle cx="32" cy="44" r="4" fill="#7A9B3F"/></svg>
@@ -31,15 +42,16 @@
 <main>
   <section class="hero">
     <p class="hero-frase" data-i18n="hero">Pregunta qué hay, arma tu carrito en varios puestos y pide a domicilio. En español, como hablas en el mercado.</p>
+    <p class="manual-cta"><a class="cta-manual" href="#catalogo" data-i18n="manualCta">Comprar sin clave de IA</a> <span data-i18n="manualNota">Sin clave puedes ver el catálogo, llenar tu carrito y hacer el pedido demo a mano.</span></p>
     <div class="ejemplos">
-      <button type="button" data-ejemplo="Quiero hacer pozole verde para 6 personas. ¿Qué necesito y cuánto me cuesta?"><span data-i18n="ejemplo1">Hazme pozole para 6</span></button>
-      <button type="button" data-ejemplo="¿Qué verdura está de temporada y barata hoy?"><span data-i18n="ejemplo2">¿Qué hay de temporada?</span></button>
-      <button type="button" data-ejemplo="Quiero pedir a domicilio a Juriquilla. ¿Cuánto cuesta el reparto para 3 bolsas?"><span data-i18n="ejemplo3">Pídelo a domicilio</span></button>
+      <button type="button" data-ejemplo="Quiero hacer pozole verde para 6 personas. ¿Qué necesito y cuánto me cuesta?" data-ejemplo-en="I want to make green pozole for 6 people. What do I need and how much will it cost?"><span data-i18n="ejemplo1">Hazme pozole para 6</span></button>
+      <button type="button" data-ejemplo="¿Qué verdura está de temporada y barata hoy?" data-ejemplo-en="Which vegetables are in season and inexpensive today?"><span data-i18n="ejemplo2">¿Qué hay de temporada?</span></button>
+      <button type="button" data-ejemplo="Quiero pedir a domicilio a Juriquilla. ¿Cuánto cuesta el reparto para 3 bolsas?" data-ejemplo-en="I want delivery to Juriquilla. How much is delivery for 3 bags?"><span data-i18n="ejemplo3">Pídelo a domicilio</span></button>
     </div>
     <p class="aviso" data-i18n="avisoDemo">Pedidos de demostración: no se cobra ni se envía nada real.</p>
   </section>
 
-  <section aria-labelledby="catalogo-titulo">
+  <section id="catalogo" aria-labelledby="catalogo-titulo">
     <h2 id="catalogo-titulo" data-i18n="catalogo">Los puestos</h2>
     <div class="buscador">
       <input type="search" id="search" data-i18n-ph="buscar" placeholder="Buscar en el mercado…" aria-label="Buscar en el mercado">
@@ -53,6 +65,7 @@
     <p id="empty-cart" data-i18n="carritoVacio">Tu carrito está vacío.</p>
     <ul id="cart-items"></ul>
     <p class="cart-total-line"><span data-i18n="subtotal">Subtotal</span>: <strong id="cart-total">$0</strong></p>
+    <p class="nota" data-i18n="repartoAparte">Reparto aparte: el subtotal del mercado no incluye el envío. QroReparto lo cotiza por colonia (desde $25).</p>
     <p id="cart-status" role="status"></p>
     <form id="checkout-form">
       <label for="customer-name"><span data-i18n="nombre">Tu nombre</span>
@@ -77,6 +90,7 @@
       <ul id="order-items"></ul>
       <p id="order-total"></p>
       <p id="order-note"></p>
+      <p><a id="order-delivery-link" class="cta-manual" href="https://coque6966.github.io/qro-reparto/" data-i18n="cotizarReparto" hidden>Cotizar el reparto con mi folio y bolsas</a></p>
     </div>
   </section>
 
@@ -99,10 +113,12 @@
   <section id="encuentranos" aria-labelledby="encuentranos-titulo">
     <h2 id="encuentranos-titulo" data-i18n="encuentranos">Encuéntranos</h2>
     <p id="direccion">Calle de la Canasta 123, Centro, Querétaro</p>
-    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Lunes a sábado de 7:00 a 18:00 · Domingo de 7:00 a 15:00</span></p>
+    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Lunes a sábado de 7:00 a 18:00 · Domingo de 7:00 a 15:00 (hora de Querétaro, America/Mexico_City)</span></p>
+    <p id="horario-estado" class="horario-estado" role="status"></p>
     <p id="telefono">Teléfono (ficticio): (442) 123 4567</p>
-    <p>Reparto a domicilio con <a href="https://coque6966.github.io/qro-reparto/">QroReparto</a> — mensajería local en Querétaro.</p>
-    <p><a href="https://coque6966.github.io/qro-reparto/">QroReparto — cotiza tu entrega</a></p>
+    <p class="nota" data-i18n="datosFicticios">Datos ficticios de demostración: mercado, dirección, teléfono, precios y existencias no son reales.</p>
+    <p>Reparto a domicilio con <a class="partner-link" href="https://coque6966.github.io/qro-reparto/">QroReparto</a> — mensajería local en Querétaro.</p>
+    <p><a class="partner-link" href="https://coque6966.github.io/qro-reparto/">QroReparto — cotiza tu entrega</a></p>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

@@ -41,16 +41,21 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      const en = App.page && App.page.idioma === "en";
       status.textContent = needsKey
-        ? "El asistente necesita tu clave de proveedor de IA. Agrégala en ⚙ AI model settings abajo."
-        : "Asistente conectado a esta página.";
+        ? (en
+          ? "The assistant needs your own AI provider key. Add it in ⚙ AI model settings below — or use the manual page above with no key."
+          : "El asistente necesita tu clave propia de proveedor de IA. Agrégala en ⚙ AI model settings abajo, o usa la página manual de arriba sin clave.")
+        : (en ? "Assistant connected to this page." : "Asistente conectado a esta página.");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // La página debe seguir funcionando sin el asistente.
-      status.textContent = "El asistente no pudo cargar. Puedes usar la página directamente.";
+      status.textContent = App.page && App.page.idioma === "en"
+        ? "The assistant could not load. You can use the manual page directly, with no AI key."
+        : "El asistente no pudo cargar. Puedes usar la página manual directamente, sin clave de IA.";
       console.error("Assistant startup failed", error);
       return null;
     }

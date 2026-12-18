@@ -23,8 +23,33 @@ export class MarketStore {
   // es una estimación para el reparto, no un peso real.
   static UNIDADES_POR_BOLSA = 6;
 
+  static TIME_ZONE = "America/Mexico_City";
+
   static now() {
     return MarketStore.fixedNow === null ? new Date() : new Date(MarketStore.fixedNow);
+  }
+
+  // Hora de pared en Querétaro (America/Mexico_City), no la del visitante:
+  // un juez en otro país ve el mismo abierto/cerrado que un vecino. Con
+  // fixedNow de tests ("2026-12-06T12:00:00") esa hora ya es la de pared.
+  static localParts(now = MarketStore.now()) {
+    if (typeof MarketStore.fixedNow === "string" && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(MarketStore.fixedNow)) {
+      const m = MarketStore.fixedNow.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (m) {
+        const utc = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+        return { year: +m[1], month: +m[2], day: +m[3], weekday: utc.getUTCDay(), hour: +m[4], minute: +m[5] };
+      }
+    }
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: MarketStore.TIME_ZONE, weekday: "short", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type)?.value;
+    const weekdays = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return {
+      year: Number(get("year")), month: Number(get("month")), day: Number(get("day")),
+      weekday: weekdays[get("weekday")], hour: Number(get("hour")) % 24, minute: Number(get("minute")),
+    };
   }
 
   // Dinero como lo muestra la página, por ejemplo "$235".
@@ -159,25 +184,32 @@ export class MarketStore {
   // abierta pasada la medianoche).
   static today() {
     const now = MarketStore.now();
+    const local = MarketStore.localParts(now);
     const pad = (n) => String(n).padStart(2, "0");
+    const fixed = typeof MarketStore.fixedNow === "string" && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(MarketStore.fixedNow);
     return {
-      date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-      day: new Intl.DateTimeFormat("es-MX", { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(now),
-      time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      date: `${local.year}-${pad(local.month)}-${pad(local.day)}`,
+      day: new Intl.DateTimeFormat("es-MX", {
+        weekday: "long", month: "short", day: "numeric", year: "numeric",
+        timeZone: fixed ? "UTC" : MarketStore.TIME_ZONE,
+      }).format(fixed ? new Date(Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute)) : now),
+      time: `${pad(local.hour)}:${pad(local.minute)}`,
+      timeZone: MarketStore.TIME_ZONE,
     };
   }
 
   // ¿Está abierto el mercado ahora? Lunes a sábado 7:00–18:00, domingo 7:00–15:00.
   static openNow(now = MarketStore.now()) {
-    const dia = now.getDay(); // 0 = domingo
-    const hora = now.getHours() + now.getMinutes() / 60;
+    const local = MarketStore.localParts(now);
+    const dia = local.weekday; // 0 = domingo, en Querétaro
+    const hora = local.hour + local.minute / 60;
     const limites = dia === 0 ? HORARIO.domingo : HORARIO.entreSemana;
     if (hora >= limites.abre && hora < limites.cierra) return { abierto: true };
     return {
       abierto: false,
       motivo: dia === 0
-        ? `El mercado abre hoy domingo de 7:00 a 15:00.`
-        : `El mercado abre de lunes a sábado de 7:00 a 18:00.`,
+        ? `El mercado abre hoy domingo de 7:00 a 15:00 (hora de Querétaro, America/Mexico_City). Fuera de horario puedes explorar la demo.`
+        : `El mercado abre de lunes a sábado de 7:00 a 18:00 (hora de Querétaro, America/Mexico_City). Fuera de horario puedes explorar la demo.`,
     };
   }
 
@@ -261,7 +293,7 @@ export class MarketStore {
         nombre: MERCADO.mercado,
         direccion: MERCADO.direccion,
         telefono: MERCADO.telefono,
-        horarios: "Lunes a sábado 7:00–18:00, domingo 7:00–15:00",
+        horarios: "Lunes a sábado 7:00–18:00, domingo 7:00–15:00 (America/Mexico_City)",
         socio: { nombre: MERCADO.socio.nombre, url: MERCADO.socio.url },
       },
       puestos: PUESTOS.map((p) => ({ ...p })),
@@ -282,7 +314,7 @@ export class MarketStore {
         nombre: MERCADO.mercado,
         direccion: MERCADO.direccion,
         telefono: MERCADO.telefono,
-        horarios: "Lunes a sábado 7:00–18:00, domingo 7:00–15:00",
+        horarios: "Lunes a sábado 7:00–18:00, domingo 7:00–15:00 (America/Mexico_City)",
         socio: { nombre: MERCADO.socio.nombre, url: MERCADO.socio.url },
       },
       puestos: PUESTOS.map((p) => ({ ...p })),

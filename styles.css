@@ -223,3 +223,35 @@ body > dialog button { margin-right: 8px; }
     box-shadow: 0 -2px 8px rgba(46, 33, 24, 0.15);
   }
 }
+
+/* Mejoras seguras: CTA manual, avisos y móvil. */
+:root { --cta: #1E5B3F; }
+[hidden] { display: none !important; }
+.noscript-aviso { margin: 0; padding: 12px 16px; background: #FBEED3; border-bottom: 2px solid #E9B44C; }
+.manual-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.cta-manual {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px;
+  border-radius: 10px; background: var(--cta); color: #fff; font-weight: 700; text-decoration: none;
+}
+.cta-manual:focus-visible { outline: 3px solid #C4502B; outline-offset: 2px; }
+.nota, .horario-estado { color: #5C4633; }
+.alerta { padding: 10px 12px; border: 1px solid #C4502B; border-radius: 8px; background: #FFF0E6; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 10px; border-bottom: 1px solid #E5D9C3; text-align: left; }
+@media (max-width: 760px) {
+  body { overflow-x: hidden; }
+  .cabecera { padding: 14px 16px; }
+  .cabecera-acciones { width: 100%; justify-content: space-between; }
+  .idioma button { min-height: 44px; min-width: 52px; }
+  .hero-frase { font-size: 1.15em; }
+  .manual-cta, .ejemplos { flex-direction: column; align-items: stretch; }
+  .cta-manual, .ejemplos button { justify-content: center; width: 100%; text-align: center; }
+  .producto-head, .cart-line, .quantity-controls, .producto-actions { flex-wrap: wrap; }
+  .producto-actions input { flex: 1 1 90px; max-width: none; }
+  .producto-actions button { flex: 1 1 140px; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  th, td { white-space: nowrap; }
+  #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(720px, 75vh); }
+  .assistant-review { width: calc(100% - 24px); padding: 18px; }
+  .carrito-barra { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}

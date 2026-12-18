@@ -22,9 +22,24 @@ export class App {
     this.busqueda = "";
   }
 
+  // Idioma compartido con QroReparto (mismo origen en GitHub Pages):
+  // ?lang=en|es manda, luego la clave compartida, luego la clave vieja de
+  // este sitio y al final navigator.language. Así un juez en inglés entra
+  // en inglés y el idioma viaja entre los dos sitios.
   static savedLanguage() {
     try {
-      return localStorage.getItem("mercado-idioma") === "en" ? "en" : "es";
+      const query = new URLSearchParams(location.search).get("lang");
+      if (query === "en" || query === "es") return query;
+    } catch { /* Sin location (tests), sigue con lo guardado. */ }
+    try {
+      const shared = localStorage.getItem("coque-idioma");
+      if (shared === "en" || shared === "es") return shared;
+      const legacy = localStorage.getItem("mercado-idioma");
+      if (legacy === "en" || legacy === "es") return legacy;
+    } catch { /* Sin almacenamiento, decide el navegador. */ }
+    try {
+      const preferred = navigator.languages?.[0] || navigator.language || "";
+      return preferred.toLowerCase().startsWith("en") ? "en" : "es";
     } catch {
       return "es";
     }
@@ -32,6 +47,7 @@ export class App {
 
   static saveLanguage(idioma) {
     try {
+      localStorage.setItem("coque-idioma", idioma);
       localStorage.setItem("mercado-idioma", idioma);
     } catch {
       // Sin almacenamiento, el idioma solo dura esta visita.
@@ -73,7 +89,9 @@ export class App {
     document.querySelector("#fulfillment").addEventListener("change", this.updateFulfillment.bind(this));
     document.querySelector("#checkout-form").addEventListener("input", (e) => e.target.setCustomValidity(""));
     for (const boton of document.querySelectorAll("[data-ejemplo]")) {
-      boton.addEventListener("click", () => this.askExample(boton.dataset.ejemplo));
+      boton.addEventListener("click", () => this.askExample(
+        this.idioma === "en" && boton.dataset.ejemploEn ? boton.dataset.ejemploEn : boton.dataset.ejemplo,
+      ));
     }
     this.renderFilters();
     this.renderCatalog();
@@ -84,6 +102,11 @@ export class App {
   setLanguage(idioma) {
     this.idioma = idioma;
     App.saveLanguage(idioma);
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", idioma);
+      history.replaceState(null, "", url);
+    } catch { /* La URL solo es una ayuda para compartir el idioma. */ }
     document.documentElement.lang = idioma;
     this.applyLanguage();
     this.renderFilters();
@@ -102,6 +125,20 @@ export class App {
     }
     document.querySelector("#lang-es").setAttribute("aria-pressed", String(this.idioma === "es"));
     document.querySelector("#lang-en").setAttribute("aria-pressed", String(this.idioma === "en"));
+    for (const link of document.querySelectorAll(".partner-link")) {
+      const url = new URL(link.href);
+      url.searchParams.set("lang", this.idioma);
+      link.href = url.href;
+    }
+    this.renderHorario();
+  }
+
+  // Estado según la hora de Querétaro, no la del visitante. Fuera de
+  // horario la demo se puede explorar; el pedido se confirma en horario.
+  renderHorario() {
+    const node = document.querySelector("#horario-estado");
+    if (!node) return;
+    node.textContent = this.t(MarketStore.openNow().abierto ? "horarioAbierto" : "horarioCerrado");
   }
 
   // Escribe la pregunta de ejemplo en el chat del asistente, si está cargado.
@@ -165,7 +202,9 @@ export class App {
         actions.append(App.button(this.t("agregar"), `Agregar ${item.nombre} al carrito`, () => {
           const result = this.store.addItem(item.id, Number(qty.value));
           document.querySelector("#cart-status").textContent = result.ok
-            ? `${item.nombre} agregado. Total ${result.carrito.subtotalTexto}.`
+            ? (this.idioma === "es"
+              ? `${item.nombre} agregado. Total ${result.carrito.subtotalTexto}.`
+              : `${item.nombre} added. Total ${result.carrito.subtotalTexto}.`)
             : result.reason;
           this.renderCart();
         }));
@@ -229,6 +268,9 @@ export class App {
   onSubmit(event) {
     event.preventDefault();
     const form = document.querySelector("#checkout-form");
+    // Bolsas estimadas antes de que el pedido vacíe el carrito: viajan a
+    // QroReparto junto con el folio en la URL de traspaso.
+    const bolsas = Math.max(1, Math.min(10, this.store.cartSummary().bolsasEstimadas || 1));
     const result = this.store.placeOrder({
       customerName: document.querySelector("#customer-name").value,
       fulfillment: document.querySelector("#fulfillment").value,
@@ -248,8 +290,9 @@ export class App {
       return;
     }
     const pedido = result.pedido;
-    document.querySelector("#order-summary").textContent =
-      `${pedido.cliente}, tu pedido ${pedido.folio} está listo. ${pedido.destino}.`;
+    document.querySelector("#order-summary").textContent = this.idioma === "es"
+      ? `${pedido.cliente}, tu pedido ${pedido.folio} está listo. ${pedido.destino}.`
+      : `${pedido.cliente}, your order ${pedido.folio} is ready. ${pedido.destino}.`;
     const rows = pedido.articulos.map((l) => App.element("li", `${l.cantidad} ${l.unidad} × ${l.nombre} — ${l.totalLineaTexto}`));
     document.querySelector("#order-items").replaceChildren(...rows);
     document.querySelector("#order-total").textContent = `Total: ${pedido.totalTexto}`;
@@ -258,6 +301,17 @@ export class App {
         ? "Reparto aparte: cotízalo con QroReparto (desde $25 según la colonia); el total de arriba no incluye el envío."
         : "Delivery is separate: quote it with QroReparto (from $25 depending on the neighborhood); the total above does not include delivery.")
       : "";
+    const deliveryLink = document.querySelector("#order-delivery-link");
+    if (pedido.entrega === "delivery") {
+      const url = new URL("https://coque6966.github.io/qro-reparto/");
+      url.searchParams.set("lang", this.idioma);
+      url.searchParams.set("folio", pedido.folio);
+      url.searchParams.set("bolsas", String(bolsas));
+      deliveryLink.href = url.href;
+      deliveryLink.hidden = false;
+    } else {
+      deliveryLink.hidden = true;
+    }
     document.querySelector("#confirmation").hidden = false;
     form.reset();
     this.updateFulfillment();
